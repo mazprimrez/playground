@@ -116,7 +116,9 @@ function Header({ user, userId, onShuffle, onPick }: {
   user: User | null; userId: number; onShuffle: () => void; onPick: (id: number) => void;
 }) {
   const [text, setText] = useState("");
-  useEffect(() => setText(""), [userId]);
+  useEffect(() => {
+    setText("");
+  }, [userId]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const id = Number(text);

@@ -21,7 +21,10 @@ function ProjectRoute() {
 
 export default function App() {
   const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  // braces: scrollTo returns a Promise in newer browsers, and React would call a returned value as the cleanup
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
     <>

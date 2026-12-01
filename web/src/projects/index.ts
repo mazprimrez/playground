@@ -10,6 +10,27 @@ export type ProjectInfo = {
   Page: LazyExoticComponent<ComponentType>;
 };
 
+/** lazy(), but if the page's file is gone (a deploy happened while this tab was open), reload once to get the new
+ *  build instead of leaving a blank page. The flag stops a reload loop if the file is really broken. */
+function lazyPage(load: () => Promise<{ default: ComponentType }>) {
+  return lazy(() =>
+    load().then(
+      (mod) => {
+        sessionStorage.removeItem("reloaded-for-chunk");
+        return mod;
+      },
+      (err) => {
+        if (!sessionStorage.getItem("reloaded-for-chunk")) {
+          sessionStorage.setItem("reloaded-for-chunk", "1");
+          window.location.reload();
+          return new Promise<never>(() => {});    // keep showing "Loading…" until the reload
+        }
+        throw err;
+      },
+    ),
+  );
+}
+
 export const REPO_URL = "https://github.com/mazprimrez/playground";
 
 export const PROJECTS: ProjectInfo[] = [
@@ -21,6 +42,6 @@ export const PROJECTS: ProjectInfo[] = [
       "compared with SASRec, TensorFlow Recommenders and simple baselines.",
     tags: ["LLM fine-tuning", "Recommender systems", "PyTorch", "FastAPI"],
     stat: { label: "HR@10 on 1,000 test users", value: "LLM 0.152 · SASRec 0.182 · popularity 0.088" },
-    Page: lazy(() => import("./genrec/GenrecPage")),
+    Page: lazyPage(() => import("./genrec/GenrecPage")),
   },
 ];

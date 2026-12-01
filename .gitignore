@@ -27,3 +27,6 @@ checkpoints/
 .DS_Store
 .vscode/
 .idea/
+# Firebase CLI cache
+.firebase/
+firebase-debug.log

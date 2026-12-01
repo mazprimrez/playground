@@ -1,4 +1,5 @@
-# Every push to main: test the server and build the UI, then deploy to Cloud Run (project-playground-mazi).
+# Every push to main: test the server and build the UI, deploy the API to Cloud Run, then the UI to Firebase Hosting
+# (project-playground-mazi). Hosting serves the UI and forwards /api/** to the Cloud Run service (firebase.json).
 # GitHub signs in to Google Cloud with workload identity federation - no keys or secrets are stored. Only pushes to
 # main of this repo are trusted. The data tables are not in the repo: they stay in the private bucket the service mounts.
 name: Test and deploy
@@ -66,5 +67,40 @@ jobs:
           url=$(gcloud run services describe playground --region=asia-southeast2 --project=project-playground-mazi \
                 --format='value(status.url)')
           curl -fsS "$url/api/health" | tee /dev/stderr | grep -q '"status":"ok"'
+          echo "live: $url"
+
+  hosting:
+    needs: deploy          # the API first, so the new UI never calls an old API
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/114282263198/locations/global/workloadIdentityPools/github/providers/github
+          service_account: github-deployer@project-playground-mazi.iam.gserviceaccount.com
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build the UI
+        working-directory: web
+        run: |
+          npm ci --no-fund --no-audit
+          npm run build
+
+      # firebase-tools signs in with the credentials file the auth step wrote (GOOGLE_APPLICATION_CREDENTIALS)
+      - name: Deploy to Firebase Hosting
+        run: npx --yes firebase-tools@15 deploy --only hosting --project project-playground-mazi --non-interactive
+
+      - name: Smoke test
+        run: |
+          url=https://project-playground-mazi.web.app
+          curl -fsS "$url/api/health" | grep -q '"status":"ok"'
           curl -fsS -o /dev/null "$url/projects/genrec"
           echo "live: $url"

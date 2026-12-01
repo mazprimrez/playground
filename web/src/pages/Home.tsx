@@ -9,7 +9,7 @@ export default function Home() {
   return (
     <div className="stack">
       <section className="hero">
-        <h1>Project Playground</h1>
+        <h1>Playground</h1>
         <p>
           Self-contained machine-learning experiments: each one trained, evaluated against honest baselines, and served
           here as a live demo you can try.

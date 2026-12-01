@@ -9,7 +9,7 @@ function ProjectRoute() {
   const { slug } = useParams();
   const project = PROJECTS.find((p) => p.slug === slug);
   useEffect(() => {
-    document.title = project ? `${project.title.split(":")[0]} · Project Playground` : "Project Playground";
+    document.title = project ? `${project.title.split(":")[0]} · Playground` : "Playground";
   }, [project]);
   if (!project) return <NotFound />;
   return (
@@ -29,7 +29,7 @@ export default function App() {
         <div className="container">
           <Link to="/" className="brand">
             <img src="/favicon.svg" alt="" />
-            Project Playground
+            Playground
           </Link>
           <nav className="nav">
             <Link to="/">Projects</Link>

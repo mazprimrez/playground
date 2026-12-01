@@ -1,4 +1,4 @@
-# Project Playground
+# Playground
 
 A collection of self-contained experiments. Each folder is its own project with its own README, dependencies,
 notebooks and tests - nothing is shared between them.
@@ -32,18 +32,23 @@ cd web && npm install && npm run dev                            # UI on http://l
 ```bash
 cd web && npm run build && cd ..        # -> web/dist
 uvicorn app:app                         # UI + API on http://localhost:8000
-docker build -t playground .            # or: one image with both (port 8080 / $PORT, ready for Cloud Run)
+docker build -t playground .            # the API image only (port 8080 / $PORT, ready for Cloud Run)
 ```
 
 **Deploy:** every push to `main` is tested and deployed automatically by GitHub Actions
-([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)). By hand (Google Cloud Run, project `project-playground-mazi`, region `asia-southeast2`). The data tables are not in
-the image: they live in the private bucket `gs://project-playground-mazi-data`, mounted read-only at `/mnt/data`.
+([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)). The site is split: the **API** runs on Google Cloud
+Run (service `playground`, project `project-playground-mazi`, region `asia-southeast2`), the **UI** is on Firebase
+Hosting at https://playground.mazprimrez.com, which forwards `/api/**` to Cloud Run ([`firebase.json`](firebase.json)).
+The data tables are not in the image: they live in the private bucket `gs://project-playground-mazi-data`, mounted
+read-only at `/mnt/data`. By hand:
 
 ```bash
 # update the data (e.g. a new genrec lookup table), then restart by redeploying
 gcloud storage cp genrec/artifacts/lookup/*.csv gs://project-playground-mazi-data/genrec/lookup/
-# rebuild and deploy the code (UI + API); .gcloudignore keeps data and models out of the upload
+# deploy the API; .gcloudignore keeps data, models and the UI out of the upload
 gcloud run deploy playground --source . --region=asia-southeast2 --project=project-playground-mazi
+# deploy the UI (after the API)
+cd web && npm run build && cd .. && firebase deploy --only hosting
 ```
 
 **Add a project:** one line in `PROJECTS` in `app.py`, its install block in the [`Dockerfile`](Dockerfile), and an

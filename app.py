@@ -1,11 +1,12 @@
-"""Project Playground server: the portfolio UI at / and every project's API under /api/<project>/.
+"""Playground server: the portfolio UI at / and every project's API under /api/<project>/.
 
 The projects stay self-contained - each keeps its own serving/app.py that runs and deploys on its own. This file only
 mounts them; it has no project logic. A project that fails to import or start answers 503 instead of taking the
 others down, and GET /api/health says why.
 
-The UI (web/) is a static build (`npm run build` -> web/dist); any path that isn't a file gets index.html, so the
-UI's own routes (/projects/genrec) work on reload.
+The UI (web/) is a static build (`npm run build` -> web/dist). In production Firebase Hosting serves it and forwards
+/api/** here (firebase.json), so the Cloud Run image has no UI. Locally this file serves web/dist too if it's built;
+any path that isn't a file gets index.html, so the UI's own routes (/projects/genrec) work on reload.
 
 Add a project: one line in PROJECTS (prefix -> its FastAPI app file), its serve dependencies in the Dockerfile, and
 its page in web/src/projects/.
@@ -113,7 +114,7 @@ async def lifespan(app: FastAPI):
         yield
 
 
-api = FastAPI(title="Project Playground API", version="0.2.0",
+api = FastAPI(title="Playground API", version="0.2.0",
               description="Every project's API, each under its own prefix - see GET /api for the list.")
 for p in projects:
     api.mount(f"/{p.name}", p)

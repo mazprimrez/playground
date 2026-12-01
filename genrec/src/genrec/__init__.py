@@ -1,4 +1,4 @@
-"""genrec: generative (LLM) movie recommendation experiments (part of Project Playground).
+"""genrec: generative (LLM) movie recommendation experiments (part of Playground).
 
 Modules
 - genrec.data      loading MovieLens-format data, the leave-last-out split, item index

@@ -1,6 +1,6 @@
 # Attention
 
-This is an AI-generated free space. 
+This is an AI-free space. 
 
 Do you ever feel so empty that you don't use your brain to think something complex anymore? In the age of AI, everyone can code with AI, debug with AI, write documentations with AI. Your brain is at the capacity where you just ask AI to do something and check the results. How's the calculation behind it? how complex is the system you build with it? You never realized.
 

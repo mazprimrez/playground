@@ -23,14 +23,4 @@ export const PROJECTS: ProjectInfo[] = [
     stat: { label: "HR@10 on 1,000 test users", value: "LLM 0.152 · SASRec 0.182 · popularity 0.088" },
     Page: lazy(() => import("./genrec/GenrecPage")),
   },
-  {
-    slug: "eras",
-    title: "Eras Tour replay: guessing Taylor Swift's outfits",
-    tagline:
-      "Predicting each Eras Tour show's outfits and surprise songs from the shows before it, scored like the Swift " +
-      "Alert Mastermind game: a choice model and an improved Prophet against my original Medium experiment.",
-    tags: ["Time series", "Choice models", "Backtesting", "FastAPI"],
-    stat: { label: "Average game points per show", value: "improved Prophet 22.0 · choice model 21.9 · original Prophet 17.1 (of 56)" },
-    Page: lazy(() => import("./eras/ErasPage")),
-  },
 ];

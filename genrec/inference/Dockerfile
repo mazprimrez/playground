@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /
 
 # CPU-only PyTorch (the default wheel would pull ~2.5 GB of CUDA libraries), then the genrec package from GitHub
 RUN pip install torch --index-url https://download.pytorch.org/whl/cpu
-RUN pip install "genrec[torch] @ git+https://github.com/mazprimrez/project-playground@main#subdirectory=genrec" \
+RUN pip install "genrec[torch] @ git+https://github.com/mazprimrez/playground@main#subdirectory=genrec" \
                 fastapi "uvicorn[standard]"
 
 RUN useradd -m -u 1000 user

@@ -10,7 +10,7 @@ export type ProjectInfo = {
   Page: LazyExoticComponent<ComponentType>;
 };
 
-export const REPO_URL = "https://github.com/mazprimrez/project-playground";
+export const REPO_URL = "https://github.com/mazprimrez/playground";
 
 export const PROJECTS: ProjectInfo[] = [
   {
